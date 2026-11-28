@@ -336,8 +336,9 @@ p{text-wrap:pretty}
 @media (max-width:900px){
   .rail-stage{height:auto;overflow-x:auto;overflow-y:hidden;padding:0 var(--gut) 20px;margin-inline:calc(var(--gut)*-1);scroll-snap-type:x mandatory;scrollbar-width:none}
   .rail-stage::-webkit-scrollbar{display:none}
+  .print{touch-action:pan-x pan-y}   /* dragging is off here, so a swipe that starts on a print scrolls the strip */
   .rail-line{left:0;right:auto;width:max(100%,var(--railw,1200px))}
-  .rail-track{position:relative;display:flex;gap:26px;width:max-content;height:292px;padding-right:var(--gut)}
+  .rail-track{position:relative;display:flex;gap:26px;width:max-content;height:340px;padding-right:var(--gut)}
   .hang{position:relative;top:37px;scroll-snap-align:center;transform:none!important}
   .rail-dim{display:none}
 }
@@ -346,20 +347,46 @@ p{text-wrap:pretty}
 .print-dialog{padding:0;border:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;overflow:visible}
 .print-dialog::backdrop{background:rgba(45,31,54,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .pd-stage{position:fixed;inset:0;display:grid;place-items:center;padding:24px;perspective:1800px}
-.pd-card{position:relative;width:min(92vw,860px);height:min(78svh,560px);transform-style:preserve-3d;transition:transform 1s var(--ease);animation:pd-in .8s var(--ease) both}
+.pd-card{position:relative;width:min(92vw,860px);height:min(78svh,560px);transform-style:preserve-3d;transition:transform 1s var(--ease);animation:pd-in .8s var(--ease) backwards}
 .pd-card.is-back{transform:rotateY(180deg)}
 .pd-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r-md);overflow:hidden}
 .pd-front{display:grid;place-items:center;background:transparent}
 .pd-front .frame{--fw:18px;max-height:100%}
 .pd-front .mat{--mw:28px}
 .pd-front .mat img{width:auto;height:auto;max-width:min(80vw,640px);max-height:calc(min(78svh,560px) - 128px)}
+.pd-turn{display:block;padding:0;border:0;background:none;color:inherit;cursor:pointer;border-radius:4px;transition:transform .6s var(--ease)}
+.pd-turn:hover{transform:translate3d(0,-6px,0)}
+.pd-turn:active{transform:translate3d(0,-2px,0) scale(.985);transition-duration:.15s}
 .pd-back{transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,5vw,64px);background:linear-gradient(160deg,#fffaf0,#f6ead6);box-shadow:var(--sh3);border:1px solid rgba(73,30,97,.12)}
 .pd-back .t-h2{font-size:clamp(2.2rem,4vw,3.2rem);margin-bottom:14px}
 .pd-back p{max-width:32rem;color:#43324d}
+.pd-about{margin-bottom:12px}
 .pd-tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}
 .pd-tags li{padding:5px 14px;border-radius:999px;background:rgba(73,30,97,.08);font-size:.88rem;font-weight:600;color:var(--plum)}
 .pd-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .pd-bar{position:fixed;top:18px;right:18px;display:flex;gap:10px;z-index:3}
+
+/* photograph panel: a search-grid photograph opens into a card (desktop). Layout after Shadcn Studio's
+   "CTA Section 12" (MIT): the photograph beside a tinted text panel; here larger, the photograph narrower,
+   and the email form replaced by the shop link. The photograph flies in from its place in the grid. */
+.photo-view{padding:0;border:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;overflow:visible;color:var(--ink)}
+.photo-view::backdrop{background:rgba(45,31,54,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .5s cubic-bezier(.32,.72,0,1)}
+.photo-view[open]::backdrop{animation:pv-fade .6s cubic-bezier(.32,.72,0,1)}
+.photo-view.is-closing::backdrop{opacity:0}
+@keyframes pv-fade{from{opacity:0}}
+.pv-stage{position:fixed;inset:0;display:grid;place-items:center;padding:32px}
+.pv-card{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;width:min(1120px,100%);padding:24px}
+.pv-surface{position:absolute;inset:0;border-radius:36px;background:#FFFCF8;border:1px solid var(--line);box-shadow:var(--sh3)}
+.pv-photo{position:relative;height:min(580px,calc(100svh - 112px));aspect-ratio:var(--ar,3/4);border-radius:var(--r-sm);overflow:hidden;background:var(--sand);box-shadow:var(--sh1);transform-origin:0 0}
+.pv-zoom{position:absolute;inset:0}
+.pv-zoom img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pv-veil{position:absolute;left:0;right:0;bottom:0;height:var(--veil,72px);background:linear-gradient(180deg,rgba(45,31,54,0),rgba(45,31,54,.84));opacity:0;pointer-events:none}
+.pv-text{position:relative;display:flex;flex-direction:column;max-height:calc(100svh - 112px);overflow:auto;padding:clamp(40px,4.4vw,64px);border-radius:var(--r-sm);background:var(--linen-2);box-shadow:0 1px 2px rgba(73,30,97,.05),0 14px 30px -22px rgba(73,30,97,.3)}
+.pv-body{margin-block:auto}   /* centred in the panel; starts at the top when a long text needs the room */
+.pv-title{font-size:clamp(2.4rem,3.4vw,3.3rem);line-height:1.04;padding-right:44px}
+.pv-desc{margin-top:22px;max-width:33rem;font-size:1.1rem;line-height:1.7;color:#43324d}
+.pv-actions{margin-top:34px}
+.pv-close{position:absolute;top:20px;right:20px}
 @keyframes pd-in{from{opacity:0;transform:translate3d(0,34px,0) scale(.9)}to{opacity:1;transform:none}}
 
 /* ---------- products: carousel cards ---------- */
@@ -419,8 +446,13 @@ p{text-wrap:pretty}
 .coll-link:hover img{transform:scale(1.045)}
 .coll-media .over{position:absolute;inset:auto 0 0 0;padding:34px 14px 12px;background:linear-gradient(180deg,rgba(45,31,54,0),rgba(45,31,54,.84));color:#fff;font-weight:600;font-size:.9rem;display:flex;align-items:center;justify-content:space-between;opacity:0;transform:translate3d(0,10px,0);transition:opacity .4s var(--ease),transform .5s var(--ease)}
 .coll-media .over svg{width:16px;height:16px}
+.coll-media .over .ov{display:flex;flex:1;align-items:center;justify-content:space-between;gap:10px}
+.coll-media .over .ov-view{display:none}
 .coll-link:hover .over,.coll-link:focus-visible .over{opacity:1;transform:none}
 @media (hover:none){.coll-media .over{opacity:1;transform:none}}
+/* desktop: a grid photograph opens the photograph panel, and its label says so; phones keep the shop link */
+@media (min-width:901px){.coll-media .over .ov-shop{display:none}.coll-media .over .ov-view{display:flex}.coll-link{cursor:zoom-in}}
+.coll-media.is-lifted{opacity:0}
 .coll-title{margin:10px 2px 0;font-weight:700;font-size:.96rem;line-height:1.3;color:var(--ink)}
 .coll-meta{margin:0 2px;font-size:.88rem;color:var(--muted)}
 .coll-empty{padding:48px 0;text-align:left}
@@ -617,164 +649,6 @@ p{text-wrap:pretty}
   <div class="hero-fade" aria-hidden="true"></div>
 </section>
 
-<!-- ============================ SHOPS (the three-up row of the example layout) ============================ -->
-<section class="room" id="shop" aria-labelledby="shop-title" data-room>
-  <div class="layer" aria-hidden="true">
-    <div class="depth" data-d="0.16" style="left:-14vw;top:2%"><img class="sp" src="assets/splash/sage-a.webp" srcset="assets/splash/sage-a-360.webp 360w, assets/splash/sage-a.webp 720w" sizes="42vw" width="720" height="720" alt="" loading="lazy" style="--w:42vw;--o:.5"></div>
-    <div class="depth" data-d="0.1" style="right:-12vw;bottom:-8%"><img class="sp" src="assets/splash/butter-a.webp" srcset="assets/splash/butter-a-360.webp 360w, assets/splash/butter-a.webp 720w" sizes="36vw" width="720" height="720" alt="" loading="lazy" style="--w:36vw;--o:.5"></div>
-  </div>
-  <div class="layer layer--front" aria-hidden="true">
-    <div class="depth" data-d="-0.32" style="right:11%;top:7%"><img class="sp bob" src="assets/splash/lilac-a.webp" srcset="assets/splash/lilac-a-360.webp 360w, assets/splash/lilac-a.webp 720w" sizes="8vw" width="720" height="720" alt="" loading="lazy" style="--w:8vw;--o:.8"></div>
-  </div>
-
-  <div class="wrap">
-    <div class="sec-head">
-      <h2 class="t-display t-h2" id="shop-title">Our online shops</h2>
-      <p class="lede">Every photograph and product on this page opens in one of our shops, where you can choose and order.</p>
-    </div>
-
-    <div class="shops">
-      <article class="shop-col">
-        <a class="shop-head" href="https://www.etsy.com/in-en/shop/InOurImageDesign" data-store="etsy" target="_blank" rel="noopener noreferrer">
-          <img src="assets/icons/etsy.svg" width="30" height="30" alt="" loading="lazy">
-          <h3 class="t-display t-h3">Etsy shop</h3>
-          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-        </a>
-        <a class="shop-cover" href="https://www.etsy.com/in-en/shop/InOurImageDesign" data-store="etsy" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-          <img src="assets/img/tote-716.webp" srcset="assets/img/tote-360.webp 360w, assets/img/tote-716.webp 716w" sizes="(min-width:1100px) 604px, 345px" width="716" height="642" loading="lazy" decoding="async" alt="" data-source="client">
-        </a>
-        <p class="shop-sub">Prints, tote bags, mugs, calendars and coasters.</p>
-        <ul class="shop-list">
-          <li><a href="https://www.etsy.com/in-en/shop/InOurImageDesign" data-store="etsy" target="_blank" rel="noopener noreferrer"><span>Tote bags</span><span class="price">On Etsy</span></a></li>
-          <li><a href="https://www.etsy.com/in-en/shop/InOurImageDesign" data-store="etsy" target="_blank" rel="noopener noreferrer"><span>Mugs</span><span class="price">On Etsy</span></a></li>
-          <li><a href="https://www.etsy.com/in-en/shop/InOurImageDesign" data-store="etsy" target="_blank" rel="noopener noreferrer"><span>Calendars and coasters</span><span class="price">On Etsy</span></a></li>
-        </ul>
-        <a class="btn btn--primary" href="https://www.etsy.com/in-en/shop/InOurImageDesign" data-store="etsy" target="_blank" rel="noopener noreferrer">Shop prints on Etsy
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-      </article>
-
-      <article class="shop-col">
-        <a class="shop-head" href="https://vs8pfy-5p.myshopify.com" data-store="shopify" target="_blank" rel="noopener noreferrer">
-          <img src="assets/icons/shopify.svg" width="26" height="30" alt="" loading="lazy">
-          <h3 class="t-display t-h3">Online store</h3>
-          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-        </a>
-        <a class="shop-cover shop-cover--product" href="https://vs8pfy-5p.myshopify.com" data-store="shopify" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-          <img src="assets/img/rione-wood-a-640.webp" srcset="assets/img/rione-wood-a-640.webp 640w, assets/img/rione-wood-a-1066.webp 1066w" sizes="(min-width:1100px) 604px, 345px" width="1066" height="1066" loading="lazy" decoding="async" alt="" data-source="client">
-        </a>
-        <p class="shop-sub">Wood prints, framed posters and acrylic prints.</p>
-        <ul class="shop-list">
-          <li><a href="https://vs8pfy-5p.myshopify.com/products/wood-prints" data-store="shopify" data-path="/products/wood-prints" target="_blank" rel="noopener noreferrer"><span>Wood print</span><span class="price">From A$57.42</span></a></li>
-          <li><a href="https://vs8pfy-5p.myshopify.com/products/acrylic-print" data-store="shopify" data-path="/products/acrylic-print" target="_blank" rel="noopener noreferrer"><span>Acrylic print</span><span class="price">From A$73.84</span></a></li>
-          <li><a href="https://vs8pfy-5p.myshopify.com/products/classic-semi-glossy-paper-wooden-framed-poster" data-store="shopify" data-path="/products/classic-semi-glossy-paper-wooden-framed-poster" target="_blank" rel="noopener noreferrer"><span>Framed poster</span><span class="price">From A$85.44</span></a></li>
-        </ul>
-        <a class="btn btn--primary" href="https://vs8pfy-5p.myshopify.com" data-store="shopify" target="_blank" rel="noopener noreferrer">Shop prints on Shopify
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-      </article>
-
-      <!-- Picfair: set STORES.picfair in the script below and this column appears -->
-      <article class="shop-col" data-needs-store="picfair" hidden>
-        <a class="shop-head" data-store="picfair" target="_blank" rel="noopener noreferrer">
-          <h3 class="t-display t-h3">Picfair</h3>
-          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-        </a>
-        <p class="shop-sub">Photographic prints through Picfair.</p>
-        <a class="btn btn--primary" data-store="picfair" target="_blank" rel="noopener noreferrer">Shop on Picfair</a>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ============================ COLLECTIONS (photo deck) ============================ -->
-<section class="room room--cream" id="collections" aria-labelledby="coll-title" data-room>
-  <div class="layer" aria-hidden="true">
-    <div class="depth" data-d="0.18" style="right:-16vw;top:-6%"><img class="sp" src="assets/splash/blush-b.webp" srcset="assets/splash/blush-b-360.webp 360w, assets/splash/blush-b.webp 720w" sizes="52vw" width="720" height="720" alt="" loading="lazy" style="--w:52vw;--o:.55"></div>
-    <div class="depth" data-d="0.1" style="left:-10vw;bottom:-10%"><img class="sp" src="assets/splash/sky-b.webp" srcset="assets/splash/sky-b-360.webp 360w, assets/splash/sky-b.webp 720w" sizes="34vw" width="720" height="720" alt="" loading="lazy" style="--w:34vw;--o:.45"></div>
-  </div>
-  <div class="layer layer--front" aria-hidden="true">
-    <div class="depth" data-d="-0.3" style="left:46%;top:6%"><img class="sp bob bob--2" src="assets/splash/lilac-b.webp" srcset="assets/splash/lilac-b-360.webp 360w, assets/splash/lilac-b.webp 720w" sizes="8vw" width="720" height="720" alt="" loading="lazy" style="--w:8vw;--o:.8"></div>
-    <div class="depth" data-d="-0.24" style="right:5%;bottom:8%"><img class="sp bob" src="assets/splash/butter-a.webp" srcset="assets/splash/butter-a-360.webp 360w, assets/splash/butter-a.webp 720w" sizes="9vw" width="720" height="720" alt="" loading="lazy" style="--w:9vw;--o:.8"></div>
-  </div>
-
-  <div class="wrap deck-grid">
-    <div>
-      <h2 class="t-display t-h2" id="coll-title">Photograph collections</h2>
-      <p class="lede" style="margin-top:20px">Pick a theme, then drag the prints or step through them with the arrows.</p>
-      <div class="theme-tabs" role="tablist" aria-label="Collections" data-tabs></div>
-    </div>
-    <div class="deck-wrap">
-      <div class="deck" id="deck-panel" role="tabpanel" tabindex="0" aria-roledescription="carousel" aria-label="Photo deck. Use the left and right arrow keys to move through the prints." data-deck></div>
-      <div class="deck-cap">
-        <div class="odo" aria-hidden="true"><span class="odo-win"><span class="odo-col" data-odo></span></span><span class="odo-sep">/</span><span data-odo-total>04</span></div>
-        <div class="cap-text" data-cap aria-live="polite"></div>
-        <div class="ctrls">
-          <button class="round-btn" type="button" data-prev aria-label="Previous print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
-          <button class="round-btn" type="button" data-next aria-label="Next print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================ ABOUT (the welcome split of the example layout) ============================ -->
-<section class="room" id="about" aria-labelledby="about-title" data-room>
-  <div class="layer" aria-hidden="true">
-    <div class="depth" data-d="0.15" style="left:-12vw;top:4%"><img class="sp" src="assets/splash/sage-b.webp" srcset="assets/splash/sage-b-360.webp 360w, assets/splash/sage-b.webp 720w" sizes="46vw" width="720" height="720" alt="" loading="lazy" style="--w:46vw;--o:.55"></div>
-    <div class="depth" data-d="0.1" style="right:-14vw;bottom:-6%"><img class="sp" src="assets/splash/peach-a.webp" srcset="assets/splash/peach-a-360.webp 360w, assets/splash/peach-a.webp 720w" sizes="40vw" width="720" height="720" alt="" loading="lazy" style="--w:40vw;--o:.5"></div>
-  </div>
-  <div class="layer layer--front" aria-hidden="true">
-    <div class="depth" data-d="-0.28" style="left:47%;top:5%"><img class="sp bob" src="assets/splash/blush-a.webp" srcset="assets/splash/blush-a-360.webp 360w, assets/splash/blush-a.webp 720w" sizes="8vw" width="720" height="720" alt="" loading="lazy" style="--w:8vw;--o:.8"></div>
-  </div>
-
-  <div class="wrap about-grid">
-    <div class="about-text">
-      <h2 class="t-display t-h2" id="about-title">About the photographer</h2>
-      <p class="hi">Hi, I'm Naomi.</p>
-      <p>I'm a passionate photographer with a deep love for capturing the beauty of the world around us. I hope you enjoy exploring my prints and the unique accessories I've developed using these images.</p>
-      <p>Thank you for visiting. I can't wait to share my vision with you.</p>
-      <div class="about-actions">
-        <a class="btn btn--primary" href="#prints">Browse the prints</a>
-        <!-- Social accounts: set SOCIAL in the script below and the icons appear -->
-        <ul class="socials" aria-label="Social media" data-socials hidden>
-          <li data-social="instagram" hidden><a target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="assets/icons/instagram.svg" alt="" width="22" height="22"></a></li>
-          <li data-social="facebook" hidden><a target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="assets/icons/facebook.svg" alt="" width="22" height="22"></a></li>
-          <li data-social="pinterest" hidden><a target="_blank" rel="noopener noreferrer" aria-label="Pinterest"><img src="assets/icons/pinterest.svg" alt="" width="22" height="22"></a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="about-photo">
-      <div class="depth depth--fill" data-d="0.05" style="z-index:1">
-        <div class="about-frame">
-          <img src="assets/img/about-wave-607.webp" width="607" height="894" loading="lazy" decoding="async" data-source="client" data-subject="photographer on rocks in spray" alt="A photographer stands on wet black rocks while a wave bursts into spray behind her">
-        </div>
-      </div>
-      <div class="depth depth--fill" data-d="-0.14" data-m="0.4" style="z-index:3;pointer-events:none" aria-hidden="true">
-        <img class="signature" src="assets/brand/ioi-script.png" width="327" height="93" alt="" loading="lazy">
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================ FEATURED PHOTOGRAPHS (hover gallery) ============================ -->
-<section class="room room--cream" id="featured" aria-labelledby="feat-title" data-room>
-  <div class="layer" aria-hidden="true">
-    <div class="depth" data-d="0.14" style="left:-14vw;top:-4%"><img class="sp" src="assets/splash/sky-a.webp" srcset="assets/splash/sky-a-360.webp 360w, assets/splash/sky-a.webp 720w" sizes="44vw" width="720" height="720" alt="" loading="lazy" style="--w:44vw;--o:.5"></div>
-    <div class="depth" data-d="0.12" style="right:-12vw;bottom:-10%"><img class="sp" src="assets/splash/blush-b.webp" srcset="assets/splash/blush-b-360.webp 360w, assets/splash/blush-b.webp 720w" sizes="40vw" width="720" height="720" alt="" loading="lazy" style="--w:40vw;--o:.5"></div>
-  </div>
-  <div class="layer layer--front" aria-hidden="true">
-    <div class="depth" data-d="-0.3" style="right:7%;top:5%"><img class="sp bob bob--2" src="assets/splash/sage-a.webp" srcset="assets/splash/sage-a-360.webp 360w, assets/splash/sage-a.webp 720w" sizes="9vw" width="720" height="720" alt="" loading="lazy" style="--w:9vw;--o:.8"></div>
-  </div>
-  <div class="wrap">
-    <div class="gal-panel">
-      <div class="sec-head">
-        <h2 class="t-display t-h2" id="feat-title">Featured photographs</h2>
-        <p class="lede">Open any photograph to see the print in our shop.</p>
-      </div>
-      <ul class="gal" data-gal></ul>
-    </div>
-  </div>
-</section>
-
 <!-- ============================ PHOTOGRAPHS FOR SALE (picture rail) ============================ -->
 <section class="room room--wall" id="prints" aria-labelledby="prints-title" data-room>
   <div class="layer" aria-hidden="true">
@@ -795,7 +669,7 @@ p{text-wrap:pretty}
   <div class="wrap rail-foot">
     <p class="rail-hint">Each print opens in our shop. With a keyboard, Shift and the arrow keys move a focused print along the rail.</p>
     <button class="link" type="button" data-rail-reset hidden>Reset the rail</button>
-    <a class="btn btn--primary" href="https://www.etsy.com/in-en/shop/InOurImageDesign" data-store="etsy" target="_blank" rel="noopener noreferrer">Shop prints on Etsy
+    <a class="btn btn--secondary" href="https://vs8pfy-5p.myshopify.com/collections/all" data-store="shopify" data-path="/collections/all" target="_blank" rel="noopener noreferrer">Shop prints on Shopify
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
   </div>
   <div class="layer layer--front" aria-hidden="true">
@@ -869,7 +743,7 @@ p{text-wrap:pretty}
         <label for="q">Search photographs</label>
         <div class="search-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="q" name="q" type="search" placeholder="beach, sunset, waves" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          <input id="q" name="q" type="search" placeholder="Paris, York, abbey" autocomplete="off" spellcheck="false" enterkeyhint="search">
           <button class="search-clear" type="button" data-q-clear aria-label="Clear search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
       </form>
@@ -878,6 +752,37 @@ p{text-wrap:pretty}
     <p class="coll-status" role="status" aria-live="polite" data-status></p>
     <ul class="coll-grid" data-grid></ul>
     <div class="coll-more"><button class="btn btn--secondary" type="button" data-more>Show more photographs</button></div>
+  </div>
+</section>
+
+<!-- ============================ COLLECTIONS (photo deck) ============================ -->
+<section class="room room--cream" id="collections" aria-labelledby="coll-title" data-room>
+  <div class="layer" aria-hidden="true">
+    <div class="depth" data-d="0.18" style="right:-16vw;top:-6%"><img class="sp" src="assets/splash/blush-b.webp" srcset="assets/splash/blush-b-360.webp 360w, assets/splash/blush-b.webp 720w" sizes="52vw" width="720" height="720" alt="" loading="lazy" style="--w:52vw;--o:.55"></div>
+    <div class="depth" data-d="0.1" style="left:-10vw;bottom:-10%"><img class="sp" src="assets/splash/sky-b.webp" srcset="assets/splash/sky-b-360.webp 360w, assets/splash/sky-b.webp 720w" sizes="34vw" width="720" height="720" alt="" loading="lazy" style="--w:34vw;--o:.45"></div>
+  </div>
+  <div class="layer layer--front" aria-hidden="true">
+    <div class="depth" data-d="-0.3" style="left:46%;top:6%"><img class="sp bob bob--2" src="assets/splash/lilac-b.webp" srcset="assets/splash/lilac-b-360.webp 360w, assets/splash/lilac-b.webp 720w" sizes="8vw" width="720" height="720" alt="" loading="lazy" style="--w:8vw;--o:.8"></div>
+    <div class="depth" data-d="-0.24" style="right:5%;bottom:8%"><img class="sp bob" src="assets/splash/butter-a.webp" srcset="assets/splash/butter-a-360.webp 360w, assets/splash/butter-a.webp 720w" sizes="9vw" width="720" height="720" alt="" loading="lazy" style="--w:9vw;--o:.8"></div>
+  </div>
+
+  <div class="wrap deck-grid">
+    <div>
+      <h2 class="t-display t-h2" id="coll-title">Photograph collections</h2>
+      <p class="lede" style="margin-top:20px">Pick a theme, then drag the prints or step through them with the arrows.</p>
+      <div class="theme-tabs" role="tablist" aria-label="Collections" data-tabs></div>
+    </div>
+    <div class="deck-wrap">
+      <div class="deck" id="deck-panel" role="tabpanel" tabindex="0" aria-roledescription="carousel" aria-label="Photo deck. Use the left and right arrow keys to move through the prints." data-deck></div>
+      <div class="deck-cap">
+        <div class="odo" aria-hidden="true"><span class="odo-win"><span class="odo-col" data-odo></span></span><span class="odo-sep">/</span><span data-odo-total>04</span></div>
+        <div class="cap-text" data-cap aria-live="polite"></div>
+        <div class="ctrls">
+          <button class="round-btn" type="button" data-prev aria-label="Previous print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <button class="round-btn" type="button" data-next aria-label="Next print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -907,6 +812,113 @@ p{text-wrap:pretty}
     </div>
     <div class="quote-card" role="group" aria-roledescription="carousel" aria-label="Reviews">
       <div class="quote-body" data-rev-body aria-live="off"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SHOPS (the three-up row of the example layout) ============================ -->
+<section class="room" id="shop" aria-labelledby="shop-title" data-room>
+  <div class="layer" aria-hidden="true">
+    <div class="depth" data-d="0.16" style="left:-14vw;top:2%"><img class="sp" src="assets/splash/sage-a.webp" srcset="assets/splash/sage-a-360.webp 360w, assets/splash/sage-a.webp 720w" sizes="42vw" width="720" height="720" alt="" loading="lazy" style="--w:42vw;--o:.5"></div>
+    <div class="depth" data-d="0.1" style="right:-12vw;bottom:-8%"><img class="sp" src="assets/splash/butter-a.webp" srcset="assets/splash/butter-a-360.webp 360w, assets/splash/butter-a.webp 720w" sizes="36vw" width="720" height="720" alt="" loading="lazy" style="--w:36vw;--o:.5"></div>
+  </div>
+  <div class="layer layer--front" aria-hidden="true">
+    <div class="depth" data-d="-0.32" style="right:11%;top:7%"><img class="sp bob" src="assets/splash/lilac-a.webp" srcset="assets/splash/lilac-a-360.webp 360w, assets/splash/lilac-a.webp 720w" sizes="8vw" width="720" height="720" alt="" loading="lazy" style="--w:8vw;--o:.8"></div>
+  </div>
+
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="t-display t-h2" id="shop-title">Our online shops</h2>
+      <p class="lede">Every photograph and product on this page opens in one of our shops, where you can choose and order.</p>
+    </div>
+
+    <div class="shops">
+      <article class="shop-col">
+        <a class="shop-head" href="https://www.etsy.com/in-en/shop/InOurImageDesign" data-store="etsy" target="_blank" rel="noopener noreferrer">
+          <img src="assets/icons/etsy.svg" width="30" height="30" alt="" loading="lazy">
+          <h3 class="t-display t-h3">Etsy shop</h3>
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </a>
+        <a class="shop-cover" href="https://www.etsy.com/in-en/shop/InOurImageDesign" data-store="etsy" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+          <img src="assets/img/tote-716.webp" srcset="assets/img/tote-360.webp 360w, assets/img/tote-716.webp 716w" sizes="(min-width:1100px) 604px, 345px" width="716" height="642" loading="lazy" decoding="async" alt="" data-source="client">
+        </a>
+        <p class="shop-sub">Prints, tote bags, mugs, calendars and coasters.</p>
+        <ul class="shop-list">
+          <li><a href="https://www.etsy.com/in-en/shop/InOurImageDesign" data-store="etsy" target="_blank" rel="noopener noreferrer"><span>Tote bags</span><span class="price">On Etsy</span></a></li>
+          <li><a href="https://www.etsy.com/in-en/shop/InOurImageDesign" data-store="etsy" target="_blank" rel="noopener noreferrer"><span>Mugs</span><span class="price">On Etsy</span></a></li>
+          <li><a href="https://www.etsy.com/in-en/shop/InOurImageDesign" data-store="etsy" target="_blank" rel="noopener noreferrer"><span>Calendars and coasters</span><span class="price">On Etsy</span></a></li>
+        </ul>
+        <a class="btn btn--primary" href="https://www.etsy.com/in-en/shop/InOurImageDesign" data-store="etsy" target="_blank" rel="noopener noreferrer">Shop prints on Etsy
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </article>
+
+      <article class="shop-col">
+        <a class="shop-head" href="https://vs8pfy-5p.myshopify.com" data-store="shopify" target="_blank" rel="noopener noreferrer">
+          <img src="assets/icons/shopify.svg" width="26" height="30" alt="" loading="lazy">
+          <h3 class="t-display t-h3">Online store</h3>
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </a>
+        <a class="shop-cover shop-cover--product" href="https://vs8pfy-5p.myshopify.com" data-store="shopify" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+          <img src="assets/img/rione-wood-a-640.webp" srcset="assets/img/rione-wood-a-640.webp 640w, assets/img/rione-wood-a-1066.webp 1066w" sizes="(min-width:1100px) 604px, 345px" width="1066" height="1066" loading="lazy" decoding="async" alt="" data-source="client">
+        </a>
+        <p class="shop-sub">Wood prints, framed posters and acrylic prints.</p>
+        <ul class="shop-list">
+          <li><a href="https://vs8pfy-5p.myshopify.com/products/wood-prints" data-store="shopify" data-path="/products/wood-prints" target="_blank" rel="noopener noreferrer"><span>Wood print</span><span class="price">From A$57.42</span></a></li>
+          <li><a href="https://vs8pfy-5p.myshopify.com/products/acrylic-print" data-store="shopify" data-path="/products/acrylic-print" target="_blank" rel="noopener noreferrer"><span>Acrylic print</span><span class="price">From A$73.84</span></a></li>
+          <li><a href="https://vs8pfy-5p.myshopify.com/products/classic-semi-glossy-paper-wooden-framed-poster" data-store="shopify" data-path="/products/classic-semi-glossy-paper-wooden-framed-poster" target="_blank" rel="noopener noreferrer"><span>Framed poster</span><span class="price">From A$85.44</span></a></li>
+        </ul>
+        <a class="btn btn--primary" href="https://vs8pfy-5p.myshopify.com" data-store="shopify" target="_blank" rel="noopener noreferrer">Shop prints on Shopify
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </article>
+
+      <!-- Picfair: set STORES.picfair in the script below and this column appears -->
+      <article class="shop-col" data-needs-store="picfair" hidden>
+        <a class="shop-head" data-store="picfair" target="_blank" rel="noopener noreferrer">
+          <h3 class="t-display t-h3">Picfair</h3>
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </a>
+        <p class="shop-sub">Photographic prints through Picfair.</p>
+        <a class="btn btn--primary" data-store="picfair" target="_blank" rel="noopener noreferrer">Shop on Picfair</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ABOUT (the welcome split of the example layout) ============================ -->
+<section class="room" id="about" aria-labelledby="about-title" data-room>
+  <div class="layer" aria-hidden="true">
+    <div class="depth" data-d="0.15" style="left:-12vw;top:4%"><img class="sp" src="assets/splash/sage-b.webp" srcset="assets/splash/sage-b-360.webp 360w, assets/splash/sage-b.webp 720w" sizes="46vw" width="720" height="720" alt="" loading="lazy" style="--w:46vw;--o:.55"></div>
+    <div class="depth" data-d="0.1" style="right:-14vw;bottom:-6%"><img class="sp" src="assets/splash/peach-a.webp" srcset="assets/splash/peach-a-360.webp 360w, assets/splash/peach-a.webp 720w" sizes="40vw" width="720" height="720" alt="" loading="lazy" style="--w:40vw;--o:.5"></div>
+  </div>
+  <div class="layer layer--front" aria-hidden="true">
+    <div class="depth" data-d="-0.28" style="left:47%;top:5%"><img class="sp bob" src="assets/splash/blush-a.webp" srcset="assets/splash/blush-a-360.webp 360w, assets/splash/blush-a.webp 720w" sizes="8vw" width="720" height="720" alt="" loading="lazy" style="--w:8vw;--o:.8"></div>
+  </div>
+
+  <div class="wrap about-grid">
+    <div class="about-text">
+      <h2 class="t-display t-h2" id="about-title">About the photographer</h2>
+      <p class="hi">Hi, I'm Naomi.</p>
+      <p>I'm a passionate photographer with a deep love for capturing the beauty of the world around us. I hope you enjoy exploring my prints and the unique accessories I've developed using these images.</p>
+      <p>Thank you for visiting. I can't wait to share my vision with you.</p>
+      <div class="about-actions">
+        <a class="btn btn--primary" href="#prints">Browse the prints</a>
+        <!-- Social accounts: set SOCIAL in the script below and the icons appear -->
+        <ul class="socials" aria-label="Social media" data-socials hidden>
+          <li data-social="instagram" hidden><a target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="assets/icons/instagram.svg" alt="" width="22" height="22"></a></li>
+          <li data-social="facebook" hidden><a target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="assets/icons/facebook.svg" alt="" width="22" height="22"></a></li>
+          <li data-social="pinterest" hidden><a target="_blank" rel="noopener noreferrer" aria-label="Pinterest"><img src="assets/icons/pinterest.svg" alt="" width="22" height="22"></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="about-photo">
+      <div class="depth depth--fill" data-d="0.05" style="z-index:1">
+        <div class="about-frame">
+          <img src="assets/img/about-wave-607.webp" width="607" height="894" loading="lazy" decoding="async" data-source="client" data-subject="photographer on rocks in spray" alt="A photographer stands on wet black rocks while a wave bursts into spray behind her">
+        </div>
+      </div>
+      <div class="depth depth--fill" data-d="-0.14" data-m="0.4" style="z-index:3;pointer-events:none" aria-hidden="true">
+        <img class="signature" src="assets/brand/ioi-script.png" width="327" height="93" alt="" loading="lazy">
+      </div>
     </div>
   </div>
 </section>
@@ -949,7 +961,6 @@ p{text-wrap:pretty}
     </div>
     <div class="legal">
       <span>&copy; 2026 IOI Photography</span>
-      <span>Some photographs via Wikimedia Commons: <a href="credits.html">credits</a></span>
     </div>
   </div>
 </footer>
@@ -963,16 +974,43 @@ p{text-wrap:pretty}
     </div>
     <div class="pd-card" data-pd-card>
       <div class="pd-face pd-front" data-pd-front>
-        <span class="frame frame--oak" data-pd-frame><span class="mat"><img data-pd-img alt="" width="800" height="600" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></span></span>
+        <button class="pd-turn" type="button" data-pd-turn aria-label="Turn the print over to read its label" aria-describedby="pd-img" autofocus><span class="frame frame--oak" data-pd-frame><span class="mat"><img id="pd-img" data-pd-img alt="" width="800" height="600" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></span></span></button>
       </div>
       <div class="pd-face pd-back" data-pd-back inert>
         <h2 class="t-display t-h2" id="pd-title" data-pd-title>Print</h2>
+        <p class="pd-about" data-pd-about hidden></p>
         <p data-pd-note></p>
         <ul class="pd-tags" data-pd-tags></ul>
         <div class="pd-actions">
           <a class="btn btn--primary" data-pd-link target="_blank" rel="noopener noreferrer">Shop this print
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
           <button class="btn btn--secondary" type="button" data-pd-flip>Turn over</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- photograph panel: a search-grid photograph opens here at desktop widths (phones keep the shop link) -->
+<dialog class="photo-view" id="photo-view" aria-labelledby="pv-title" aria-describedby="pv-desc" data-pv>
+  <div class="pv-stage">
+    <div class="pv-card" data-pv-card>
+      <div class="pv-surface" aria-hidden="true" data-pv-surface></div>
+      <div class="pv-photo" data-pv-photo>
+        <div class="pv-zoom" data-pv-zoom>
+          <img data-pv-img alt="" width="690" height="920" decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+        </div>
+        <span class="pv-veil" aria-hidden="true" data-pv-veil></span>
+      </div>
+      <div class="pv-text" data-pv-text>
+        <button class="round-btn pv-close" type="button" data-pv-close aria-label="Close" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <div class="pv-body">
+          <h2 class="t-display pv-title" id="pv-title" data-pv-title>Photograph</h2>
+          <p class="pv-desc" id="pv-desc" data-pv-desc></p>
+          <div class="pv-actions" data-pv-actions>
+            <a class="btn btn--primary" data-pv-link href="https://vs8pfy-5p.myshopify.com/collections/all" target="_blank" rel="noopener noreferrer">Shop this print
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          </div>
         </div>
       </div>
     </div>
@@ -993,19 +1031,73 @@ const STORES = {
 };
 const SOCIAL = { instagram: '', facebook: '', pinterest: '' };   // paste an account address and its icon appears
 
-// One entry per photograph. `real: true` marks the client's own pictures; the rest are stand-ins
-// to swap for her files (keep the id, replace the two image files in assets/img/photos/).
+// One description per photograph, shared by every product made from it: the client's own words, from
+// brand_assets/text.txt. The search grid's photograph panel shows it ({product} becomes "framed poster"); the
+// print dialog shows it for a photograph entry that sets `about` (Rione Monti, as "print"). A photograph with
+// no entry shows its one-line note in the panel.
+const ABOUT = {
+  'whitby-abbey-whitby': 'Bring the haunting, gothic beauty of Whitby into your home with this captivating framed poster. Featuring the iconic Whitby Abbey standing stoic against a chilly, overcast sky, this piece perfectly captures the mystery and history of England’s most dramatic clifftop landmark.',
+  'trevi-rome': 'Bring the timeless allure of the Eternal City into your home with our premium framed poster of Rome’s legendary Trevi Fountain. Capturing the essence of summer, this piece celebrates the history, myths, and wishes that define one of Italy’s most iconic landmarks.',
+  'gare-de-lyon-paris': 'Looking up at Le Train Bleu, from the floor of the busy Gare de Lyon station.',
+  'coney-street-york': 'Capture the timeless energy of York’s history with this stunning framed poster featuring the iconic clock of St. Martin-le-Grand on Coney Street. This piece perfectly balances the architectural grandeur of medieval heritage with the vibrant, bustling atmosphere of a modern afternoon.',
+  'eiffel-tower-paris': 'Bring the romance of Paris into your home with two captivating perspectives of the Eiffel Tower. Gaze up from beneath its illuminated structure, then take in the sweeping views from its peak. A celebration of the City of Light, this poster invites you to dream of Paris every day.',
+  'windermere-lake-district': 'Bring the serene charm of Windermere in England’s Lake District into your living space. This beautifully crafted poster captures the tranquil blend of lush greenery, quaint rooftops, and misty waters that evoke peaceful countryside mornings.',
+  'rione-monti': 'Bring the timeless allure of Rome into your home with our Il Giardino ai Fori {product}. Capturing a warm summer afternoon in the heart of the ancient Roman Forum, this piece offers a serene, nostalgic aesthetic perfect for any refined interior.',
+  'faces-of-york': 'Celebrate the unique history of York with this captivating framed poster. Featuring quirky, iconic images of York’s famous gargoyles, this piece captures the charm and mystery of one of England’s most historic cities.',
+  'le-train-bleu-paris': 'Step into the opulent charm of Paris with this stunning framed poster capturing the grandeur of Le Train Bleu’s iconic interior. Overflowing with intricate frescoes, golden chandeliers, and a lavish atmosphere, this piece transforms any space into a celebration of classic French elegance and artistic mastery.',
+  'rishworth-west-yorkshire': 'Driving through the breathtaking countryside near Sowerby Bridge, Rishworth, it is impossible to not slow down and take in the beauty of the English countryside.',
+  'st-martin-tower-york': 'Capture the historic beauty of York with this meticulously detailed framed poster featuring the 15th-century tower of St Martin Church on Coney Street. This piece celebrates architectural history, showcasing the tower that has stood as a city landmark since the 12th century.'
+};
+const aboutFor = (photo, product) => (ABOUT[photo] || '').replace('{product}', product);
+
+// One entry per photograph, all the client's own (`real: true`); the order is the search grid's order.
+// The ten poster photographs come from brand_assets/Photos/photo-only and have five files each in
+// assets/img/photos/: the whole picture at its own width and at 360px (the search grid), and a 4:5 crop at
+// 640, 440 and 300px (the deck; 440 and 300 also serve the gallery code kept from the removed Featured panel).
+// `poster` is the title as printed on the poster, `country` the line under it.
 const PHOTOS = (() => {
-  const P = (id, title, note, alt, w, h, pos, tags) => ({
-    id, title, note, alt, w, h, pos, tags,
-    src: `assets/img/photos/${id}-1200.webp`, small: `assets/img/photos/${id}-640.webp`, store: 'etsy',
-    pt: `assets/img/photos/${id}-pt-640.webp`,      // 4:5 crop for the deck (and pt4, a smaller copy for phones)
-    pt4: `assets/img/photos/${id}-pt-440.webp`,
-    g: `assets/img/photos/${id}-pt-440.webp`,       // 4:5 crop for the gallery (and g3 for two-up phones)
-    g3: `assets/img/photos/${id}-pt-300.webp`,
-    rail: `assets/img/photos/${id}-300.webp`        // small copy for the rail
+  const N = (id, w, h, title, poster, country, note, alt, tags) => ({
+    id, title, poster, country, note, alt, w, h, pos: '50% 50%', tags, real: true, url: STORES.shopify + '/collections/all',
+    src: `assets/img/photos/${id}-${w}.webp`, tiny: `assets/img/photos/${id}-360.webp`,
+    pt: `assets/img/photos/${id}-pt-640.webp`, pt4: `assets/img/photos/${id}-pt-440.webp`,
+    g: `assets/img/photos/${id}-pt-440.webp`, g3: `assets/img/photos/${id}-pt-300.webp`
   });
   return [
+    N('whitby-abbey-whitby', 683, 912, 'Whitby Abbey, Whitby', 'Whitby Abbey - Whitby', 'England',
+      'The ruined abbey above a still pond and long grass, under a grey sky.',
+      'The ruins of Whitby Abbey above a still pond and long grass under a grey sky', ['Whitby','England','abbey','ruins','pond','grey sky']),
+    N('trevi-rome', 690, 923, 'Trevi, Rome', 'Trevi - Rome', 'Italy',
+      'The fountain’s statues and pale stone front against a deep blue sky.',
+      'The statues and pale stone front of the Trevi Fountain against a deep blue sky', ['Rome','Italy','fountain','statues','blue sky','water']),
+    N('gare-de-lyon-paris', 691, 924, 'Gare de Lyon, Paris', 'Gare de Lyon - Paris', 'France',
+      'A curved iron staircase under the station’s glass roof, climbing to Le Train Bleu.',
+      'A curved black and gold iron staircase under a glass roof, rising to the Le Train Bleu restaurant', ['Paris','France','station','staircase','interior','glass roof']),
+    N('coney-street-york', 683, 912, 'Coney Street, York', 'Coney Street - York', 'England',
+      'An ornate clock on a scrolled iron bracket above a busy shopping street.',
+      'An ornate clock on a black and gold iron bracket above a busy shopping street under a blue sky', ['York','England','street','clock','shops','blue sky']),
+    N('eiffel-tower-paris', 676, 926, 'The Eiffel Tower, Paris', 'The Eiffel Tower, Paris', 'France',
+      'Two views at night: the tower lit gold from below, and Paris spread out beneath it.',
+      'Two night photographs: the Eiffel Tower lit gold, seen from below, and the lights of Paris seen from the tower', ['Paris','France','night','tower','city lights','landmark']),
+    N('windermere-lake-district', 691, 924, 'Windermere, Lake District', 'Windermere - Lake District', 'England',
+      'Slate rooftops and tall pines above the lake, with soft blue hills beyond.',
+      'Slate rooftops and tall pines above Lake Windermere, with blue hills beyond', ['Windermere','England','Lake District','lake','hills','rooftops']),
+    { id:'rione-monti', title:'Rione Monti, Rome', note:'Café tables on a cobbled street under a wall of magenta bougainvillea.',
+      alt:'A cobbled Roman street with café tables under a wall of magenta bougainvillea', w:565, h:757, pos:'50% 50%',
+      src:'assets/img/photos/rione-monti-565.webp', tiny:'assets/img/photos/rione-monti-360.webp', rail:'assets/img/photos/rione-monti-240.webp', real:true, url: STORES.shopify + '/collections/all',
+      about: aboutFor('rione-monti', 'print'),
+      tags:['Rome','Italy','street','flowers','cafe','town','bougainvillea'] },
+    N('faces-of-york', 688, 921, 'Faces of York, England', 'Faces of York - England', 'England',
+      'Two winged stone creatures, and three carved heads set into an old stone wall.',
+      'Two photographs: two winged stone creatures on a wall, and three carved stone heads set into a wall', ['York','England','carvings','stone','faces','walls']),
+    N('le-train-bleu-paris', 683, 911, 'Le Train Bleu, Paris', 'Le Train Bleu - Paris', 'France',
+      'The painted, gilded ceiling and gold chandeliers of the restaurant at Gare de Lyon.',
+      'The painted and gilded ceiling of the Le Train Bleu restaurant, with a gold chandelier', ['Paris','France','restaurant','ceiling','chandelier','interior']),
+    N('rishworth-west-yorkshire', 691, 923, 'Rishworth, West Yorkshire', 'Rishworth - West Yorkshire', 'England',
+      'A stone house among trees on a green hillside, lit by low sun.',
+      'A large stone house among trees on a green hillside, lit by low sun', ['Rishworth','England','countryside','house','fields','hillside']),
+    N('st-martin-tower-york', 696, 931, 'St Martin Tower, York', 'St Martin Tower - York', 'England',
+      'A church tower with a weathervane, rising behind an old stone wall.',
+      'A stone church tower with a weathervane rising behind an old stone wall under a blue sky', ['York','England','church','tower','stone','blue sky']),
     { id:'sunset-beach', title:'Sunset walk', note:'Orange sky over a long swell, one figure on the sand.',
       alt:'A lone figure walks the shoreline under a burning orange sunset sky', w:1010, h:1356, pos:'50% 60%',
       src:'assets/img/sunset-1010.webp', small:'assets/img/sunset-640.webp', tiny:'assets/img/sunset-360.webp', real:true, store:'etsy',
@@ -1013,43 +1105,37 @@ const PHOTOS = (() => {
     { id:'wave-photographer', title:'Wave watcher', note:'A photographer on wet black rocks as a wave bursts into spray.',
       alt:'A photographer stands on wet black rocks while a wave bursts into spray behind her', w:607, h:894, pos:'50% 58%',
       src:'assets/img/about-wave-607.webp', tiny:'assets/img/about-wave-360.webp', real:true, store:'etsy',
-      tags:['waves','rocks','coast','splash','person','sea'] },
-    { id:'rione-monti', title:'Rione Monti, Rome', note:'Café tables on a cobbled street under a wall of magenta bougainvillea.',
-      alt:'A cobbled Roman street with café tables under a wall of magenta bougainvillea', w:565, h:757, pos:'50% 50%',
-      src:'assets/img/photos/rione-monti-565.webp', tiny:'assets/img/photos/rione-monti-360.webp', rail:'assets/img/photos/rione-monti-240.webp', real:true, url: STORES.shopify + '/collections/all',
-      tags:['street','Italy','Rome','flowers','cafe','town','bougainvillea'] },
-    P('golden-sea-sunset','Sun on the horizon','A low orange sun over open water, under long bands of cloud.','A low orange sun on the sea horizon under streaks of cloud',1200,852,'50% 60%',['sunset','sea','golden hour','clouds','orange','horizon']),
-    P('golden-cliffs','Golden headland','Late light on a headland above calm water.','Sunlit golden cliffs above calm blue water',1200,798,'30% 50%',['cliffs','sunset','coast','golden hour','water','headland']),
-    P('pastel-dunes-lighthouse','Dunes at dusk','A pink dusk sky over rippled sand and a tall lighthouse.','A tall lighthouse standing in rippled sand under a pink dusk sky',1200,800,'62% 50%',['lighthouse','dusk','sand','pastel','dunes','sunset']),
-    P('harbour-sunset','Harbour at sunset','Moored boats and palm trees against a warm evening sky.','Moored boats and palm trees in a harbour under a warm evening sky',1200,742,'50% 50%',['harbour','sunset','boats','palm trees','marina']),
-    P('wave-lone-walker','Shore break','A wave rolling in over wet sand, one figure at the water’s edge.','A wave rolls onto wet sand as one figure stands at the water’s edge',1200,809,'70% 50%',['waves','beach','sea','sand','person','shore']),
-    P('wave-splash-rocks','Splash on the rocks','A tall burst of spray over a rocky shelf.','A tall burst of spray rising from a rocky shelf under a blue sky',1200,800,'25% 50%',['waves','splash','rocks','coast','blue sky','spray']),
-    P('rocks-waves-dusk','Rocks and swell','Water running between dark rocks under a clouded evening sky.','Water streaming between dark rocks under a clouded evening sky',1200,801,'50% 50%',['waves','rocks','coast','sunset','clouds','swell']),
-    P('cliff-beach-long-exposure','Orange cliffs, quiet beach','Soft, streaked water across a quiet beach below orange cliffs.','Streaked water over a quiet beach below orange cliffs',1200,800,'45% 50%',['beach','cliffs','sand','coast','long exposure','golden hour']),
-    P('stormy-pastel-jetty','Stormy jetty','Grey waves breaking along a jetty under a pale sky.','Grey waves breaking along a jetty under a pale, pastel sky',1200,750,'50% 50%',['waves','sea','jetty','pastel','stormy']),
-    P('cliff-lighthouse','Lighthouse on the cliff','A white lighthouse on a rocky cliff above blue sea.','A white lighthouse on a rocky cliff above blue sea',1200,800,'70% 40%',['lighthouse','cliffs','coast','sea','blue']),
-    P('village-on-cliffs','Village above the sea','Pink, yellow and orange houses stacked on a cliff above the sea.','Pink, yellow and orange houses stacked on a cliff above the sea',1200,675,'35% 50%',['village','Italy','cliffs','town','colourful','sea','houses']),
-    P('arched-bridge-canal','Stone bridge at dusk','An arched stone bridge over a canal lined with boats and old buildings.','An arched stone bridge over a canal with boats and old buildings',1200,796,'50% 50%',['bridge','canal','Italy','town','boats','dusk']),
-    P('evening-street-lights','Street at blue hour','A cobbled street lit by shop windows just after dark.','A cobbled street lit by shop windows just after dark',1200,800,'50% 50%',['street','town','evening','lights','old town']),
-    P('harbour-houses-dusk','Harbour houses','Tall painted houses along a still harbour at dusk.','Tall painted houses along a still harbour with moored wooden boats',1200,778,'60% 50%',['harbour','town','boats','colourful','houses','sunset']),
-    P('terrace-flowers-sea','Terrace above the sea','A white railing hung with red flowers above a deep blue sea.','A white railing hung with red flowers above a deep blue sea',1200,800,'50% 60%',['flowers','sea','terrace','red','blue']),
-    P('gondolas-canal','Gondolas on the canal','Gondolas moored along a canal beside a stone bridge.','Gondolas moored along a canal beside a stone bridge',1200,839,'50% 50%',['canal','boats','Italy','town','water'])
+      tags:['waves','rocks','coast','splash','person','sea'] }
   ];
 })();
 
+// The deck's tabs: the country printed on each poster, plus the client's two coast photographs.
 const THEMES = [
-  { id:'golden',  name:'Golden hours',      ids:['sunset-beach','golden-sea-sunset','golden-cliffs','pastel-dunes-lighthouse'] },
-  { id:'sea',     name:'Sea and shore',     ids:['wave-photographer','wave-lone-walker','wave-splash-rocks','cliff-beach-long-exposure'] },
-  { id:'streets', name:'Streets and towns', ids:['rione-monti','village-on-cliffs','arched-bridge-canal','evening-street-lights'] }
+  { id:'england', name:'England',       ids:['whitby-abbey-whitby','coney-street-york','st-martin-tower-york','faces-of-york','windermere-lake-district','rishworth-west-yorkshire'] },
+  { id:'france',  name:'France',        ids:['eiffel-tower-paris','gare-de-lyon-paris','le-train-bleu-paris'] },
+  { id:'italy',   name:'Italy',         ids:['trevi-rome','rione-monti'] },
+  { id:'sea',     name:'Sea and shore', ids:['sunset-beach','wave-photographer'] }
 ];
-const FEATURED = ['stormy-pastel-jetty','cliff-lighthouse','terrace-flowers-sea','harbour-houses-dusk','gondolas-canal'];
+const FEATURED = ['coney-street-york','st-martin-tower-york','windermere-lake-district','gare-de-lyon-paris','faces-of-york'];
+// The posters on the picture rail: five of the client's poster designs (brand_assets/Photos/with-text), shown
+// whole so the title and country stay in. Kept out of PHOTOS so they stay off the search grid; the same
+// photographs without the text are in PHOTOS. Files: assets/img/posters/<photo>-<width>.webp, and -280 for the rail.
+const POSTERS = [
+  ['whitby-abbey-whitby', 831, 1176], ['eiffel-tower-paris', 831, 1174], ['trevi-rome', 847, 1200],
+  ['le-train-bleu-paris', 831, 1175], ['coney-street-york', 831, 1175]
+].map(([photo, w, h]) => {
+  const p = PHOTOS.find(x => x.id === photo);
+  return { id: photo + '-poster', title: p.title, name: p.title + ' poster', note: p.note, w, h, real: true, url: p.url,
+    alt: `Poster: “${p.poster}”, ${p.country}. ${p.alt}`, tags: ['poster', ...p.tags],
+    src: `assets/img/posters/${photo}-${w}.webp`, rail: `assets/img/posters/${photo}-280.webp`, rw: 280 };
+});
 const RAIL = [
-  { id:'rione-monti',               frame:'black',  sc:1.00, drop:84  },
-  { id:'golden-sea-sunset',         frame:'oak',    sc:1.08, drop:146 },
-  { id:'wave-splash-rocks',         frame:'white',  sc:.94,  drop:102 },
-  { id:'village-on-cliffs',         frame:'walnut', sc:1.04, drop:176 },
-  { id:'pastel-dunes-lighthouse',   frame:'brass',  sc:1.00, drop:72  },
-  { id:'cliff-beach-long-exposure', frame:'oak',    sc:.96,  drop:128 }
+  { id:'rione-monti',                frame:'black',  sc:1.00, drop:84  },
+  { id:'whitby-abbey-whitby-poster', frame:'oak',    sc:1.08, drop:110 },
+  { id:'eiffel-tower-paris-poster',  frame:'white',  sc:.94,  drop:102 },
+  { id:'trevi-rome-poster',          frame:'walnut', sc:1.04, drop:124 },
+  { id:'le-train-bleu-paris-poster', frame:'brass',  sc:1.00, drop:72  },
+  { id:'coney-street-york-poster',   frame:'oak',    sc:.96,  drop:128 }
 ];
 // Sample text only. Replace with real customer words before the page goes live.
 const REVIEWS = [
@@ -1069,14 +1155,16 @@ const BY = Object.fromEntries(PHOTOS.map(p => [p.id, p]));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+const EXPAND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
 const linkOf = p => p.url || STORES[p.store || 'etsy'];
 const DECK_SIZES = '(min-width:900px) 360px, 240px';
 const deckTag = (p, lazy) => {
-  const set = p.real ? [p.tiny && [p.tiny, 360], p.small && [p.small, 640], [p.src, p.w]].filter(Boolean) : [[p.pt4, 440], [p.pt, 640]];
-  const src = p.real ? p.src : p.pt, w = p.real ? p.w : 640, h = p.real ? p.h : 800;
-  return `<img src="${src}" srcset="${set.map(([u, x]) => `${u} ${x}w`).join(', ')}" sizes="${DECK_SIZES}" width="${w}" height="${h}" alt="${esc(p.alt)}"${lazy ? ' loading="lazy"' : ''} decoding="async" data-source="${p.real ? 'client' : 'stand-in'}"${p.real ? ` style="object-position:${p.pos}"` : ''}>`;
+  const crop = !!p.pt;   // a 4:5 crop made for the deck; without one the whole picture fills the card, placed by `pos`
+  const set = crop ? [[p.pt4, 440], [p.pt, 640]] : [p.tiny && [p.tiny, 360], p.small && [p.small, 640], [p.src, p.w]].filter(Boolean);
+  const src = crop ? p.pt : p.src, w = crop ? 640 : p.w, h = crop ? 800 : p.h;
+  return `<img src="${src}" srcset="${set.map(([u, x]) => `${u} ${x}w`).join(', ')}" sizes="${DECK_SIZES}" width="${w}" height="${h}" alt="${esc(p.alt)}"${lazy ? ' loading="lazy"' : ''} decoding="async" data-source="${p.real ? 'client' : 'stand-in'}"${crop ? '' : ` style="object-position:${p.pos}"`}>`;
 };
-const galTag = p => `<img src="${p.g}" srcset="${p.g3} 300w, ${p.g} 440w" sizes="(min-width:1000px) 246px, (min-width:681px) 300px, 172px" width="440" height="550" alt="${esc(p.alt)}" loading="lazy" decoding="async" data-source="stand-in">`;
+const galTag = p => `<img src="${p.g}" srcset="${p.g3} 300w, ${p.g} 440w" sizes="(min-width:1000px) 246px, (min-width:681px) 300px, 172px" width="440" height="550" alt="${esc(p.alt)}" loading="lazy" decoding="async" data-source="${p.real ? 'client' : 'stand-in'}">`;
 const cropTag = (p, src, w, h, { lazy = true, style = '' } = {}) =>
   `<img src="${src}" width="${w}" height="${h}" alt="${esc(p.alt)}"${lazy ? ' loading="lazy"' : ' fetchpriority="low"'} decoding="async" data-source="${p.real ? 'client' : 'stand-in'}"${style ? ` style="${style}"` : ''}>`;
 const imgTag = (p, { sizes = '100vw', lazy = true, style = '' } = {}) => {
@@ -1445,15 +1533,17 @@ function initRail() {
   const dlg = $('[data-pd]'), card = $('[data-pd-card]'), front = $('[data-pd-front]'), back = $('[data-pd-back]'), room = stage.closest('.room');
   const narrow = () => innerWidth <= 900;
   const FW = 11, MW = 16, GAP_MIN = 26, PAD = 28, BLEED = 60;
+  const TOP = 37, AIR = 18, MIN_DROP = 30;   // the hook line (.hang top), room left under a frame, the shortest wire
+  const pick = id => BY[id] || POSTERS.find(s => s.id === id);
   const items = RAIL.map((cfg, i) => {
-    const p = BY[cfg.id], portrait = p.h > p.w;
+    const p = pick(cfg.id), portrait = p.h > p.w, rw = p.rw || (portrait ? 240 : 300);
     const pw0 = (portrait ? 128 : 172) * cfg.sc, ph0 = pw0 * p.h / p.w;
     const li = document.createElement('li'); li.className = 'hang';
     const sp = (7.5 + i * 1.1).toFixed(1), dl = (-i * 1.7).toFixed(1);
     li.innerHTML = `<div class="pend"><div class="sway" style="--sp:${sp}s;--dl:${dl}s"><i class="hook" aria-hidden="true"></i>
       <svg class="wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 L22 100" vector-effect="non-scaling-stroke"/><path d="M50 0 L78 100" vector-effect="non-scaling-stroke"/></svg>
-      <button class="print" type="button" aria-haspopup="dialog" aria-label="Open ${esc(p.title)}"><span class="light" aria-hidden="true"></span><span class="cone" aria-hidden="true"></span>
-      <span class="frame frame--${cfg.frame}"><span class="mat">${cropTag(p, p.rail, portrait ? 240 : 300, Math.round((portrait ? 240 : 300) * p.h / p.w), { lazy: false })}</span></span></button></div></div>`;
+      <button class="print" type="button" aria-haspopup="dialog" aria-label="Open ${esc(p.name || p.title)}"><span class="light" aria-hidden="true"></span><span class="cone" aria-hidden="true"></span>
+      <span class="frame frame--${cfg.frame}"><span class="mat">${cropTag(p, p.rail, rw, Math.round(rw * p.h / p.w), { lazy: false })}</span></span></button></div></div>`;
     track.append(li);
     return { cfg, p, li, pend: $('.pend', li), btn: $('.print', li), img: $('img', li), pw0, ph0, nw: pw0 + 2 * (FW + MW), x: 0, w: 0, drop: cfg.drop,
              ang: (Math.random() - .5) * .02, vel: 0, lean: 0 };
@@ -1464,11 +1554,13 @@ function initRail() {
 
   function layout() {
     W = stage.clientWidth;
+    const H = stage.clientHeight;   // the frames hang inside this height; on a phone the strip clips anything lower
     const sum = items.reduce((a, it) => a + it.nw, 0);
     const s = narrow() ? .9 : clamp(.88 * (W - 2 * PAD - (n - 1) * GAP_MIN) / sum, .5, 1);   // wide: leaves room to rearrange; phone: the rail scrolls
     items.forEach(it => {
       const pw = Math.round(it.pw0 * s), ph = Math.round(it.ph0 * s), fw = Math.max(6, Math.round(FW * s)), mw = Math.max(8, Math.round(MW * s));
-      it.li.style.setProperty('--drop', Math.round(it.drop * s) + 'px');
+      const room = H - TOP - AIR - ph - 2 * (fw + mw);   // the longest wire that keeps this frame inside
+      it.li.style.setProperty('--drop', Math.max(MIN_DROP, Math.min(Math.round(it.drop * s), room)) + 'px');
       const fr = $('.frame', it.li);
       fr.style.setProperty('--fw', fw + 'px'); fr.style.setProperty('--mw', mw + 'px');
       it.img.style.setProperty('width', pw + 'px'); it.img.style.setProperty('height', ph + 'px');
@@ -1553,25 +1645,28 @@ function initRail() {
     btn.addEventListener('click', () => { if (suppress) return; openPrint(it); });
   });
 
-  // dialog: lift off the wall, then turn over to read the label
-  let opener = null, flipTimer = 0;
-  const flip = toBack => {
+  // dialog: lift off the wall; select the picture (or Turn over) to read its label
+  let opener = null;
+  const turnFront = $('[data-pd-turn]', dlg), turnBack = $('.pd-actions [data-pd-flip]', dlg);
+  const flip = (toBack, from) => {
     card.classList.toggle('is-back', toBack); front.inert = toBack; back.inert = !toBack;
+    if (from && from.closest('.pd-face')) (toBack ? turnBack : turnFront).focus({ preventScroll: true });   // focus stays on the side that shows
   };
   function openPrint(it) {
     const p = it.p; opener = it.btn;
     const img = $('[data-pd-img]'); img.src = p.src; img.alt = p.alt; img.width = p.w; img.height = p.h;
     $('[data-pd-frame]').className = 'frame frame--' + it.cfg.frame;
     $('[data-pd-title]').textContent = p.title; $('[data-pd-note]').textContent = p.note;
+    const about = $('[data-pd-about]'); about.textContent = p.about || ''; about.hidden = !p.about;
     $('[data-pd-tags]').innerHTML = p.tags.slice(0, 5).map(t => `<li>${esc(t)}</li>`).join('');
     const a = $('[data-pd-link]'); a.href = linkOf(p);
     flip(false); dlg.showModal();
-    clearTimeout(flipTimer); if (!reduce) flipTimer = setTimeout(() => flip(true), 1250);
   }
-  $$('[data-pd-flip]', dlg).forEach(b => b.addEventListener('click', () => { clearTimeout(flipTimer); flip(!card.classList.contains('is-back')); }));
+  turnFront.addEventListener('click', () => flip(true, turnFront));
+  $$('[data-pd-flip]', dlg).forEach(b => b.addEventListener('click', () => flip(!card.classList.contains('is-back'), b)));
   $('[data-pd-close]', dlg).addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg || e.target.matches('[data-pd-stage]')) dlg.close(); });
-  dlg.addEventListener('close', () => { clearTimeout(flipTimer); if (opener) opener.focus(); });
+  dlg.addEventListener('close', () => { if (opener) opener.focus(); });
   tagExternal(dlg);
 
   addEventListener('resize', layout); layout();
@@ -1619,16 +1714,17 @@ function initCarousel() {
 function initCollection() {
   const grid = $('[data-grid]'); if (!grid) return;
   const input = $('#q'), clear = $('[data-q-clear]'), chipsEl = $('[data-chips]'), status = $('[data-status]'), more = $('[data-more]'), form = $('[data-search-form]');
-  const TAGS = ['Beach','Sunset','Waves','Cliffs','Street','Italy','Flowers','Harbour','Lighthouse'];
-  const ALIAS = { beach:['shore','sand','shoreline'], sunset:['sundown','dusk','golden hour','sunrise','evening'], waves:['surf','swell','spray','splash'],
-    sea:['ocean','water'], italy:['rome','roman','italian','venice','cinque terre'], flowers:['blooms','floral','blossom','bougainvillea'],
-    cliffs:['headland','rocks'], street:['town','alley','old town'], harbour:['harbor','port','marina','boats'], lighthouse:['beacon'] };
+  const TAGS = ['England','France','Italy','Paris','Rome','Street','Interior','Countryside','Coast'];
+  const ALIAS = { england:['english','britain','yorkshire'], france:['french'], italy:['rome','roman','italian'], paris:['parisian'],
+    street:['streets','town','shops','alley'], interior:['inside','restaurant','station'], countryside:['fields','hills','hillside','lake'],
+    coast:['beach','shore','waves','surf'], sunset:['sundown','dusk','golden hour','evening'], flowers:['blooms','floral','bougainvillea'] };
   const expand = w => { const s = new Set([w]); (ALIAS[w] || []).forEach(a => s.add(a)); Object.entries(ALIAS).forEach(([k, v]) => { if (v.includes(w)) s.add(k); }); return [...s]; };
-  const STEP = 6; let shown = 12, tag = 'all', q = '';
+  const STEP = 6, FIRST = 8;   // two rows of the upright photographs; Show more adds the rest
+  let shown = FIRST, tag = 'all', q = '';
 
   const nodes = new Map(PHOTOS.map(p => {
     const li = document.createElement('li'); li.className = 'coll-item';
-    li.innerHTML = `<a class="coll-link" href="${linkOf(p)}" target="_blank" rel="noopener noreferrer"><span class="coll-media">${imgTag(p, { sizes: '(min-width:1000px) 22vw, 45vw' })}<span class="over"><span>Shop this print</span>${ARROW}</span></span><p class="coll-title">${esc(p.title)}</p><p class="coll-meta">${esc(p.tags.slice(0, 2).join(', '))}</p></a>`;
+    li.innerHTML = `<a class="coll-link" href="${linkOf(p)}" target="_blank" rel="noopener noreferrer" data-photo="${p.id}"><span class="coll-media">${imgTag(p, { sizes: '(min-width:1000px) 22vw, 45vw' })}<span class="over"><span class="ov ov-shop"><span>Shop this print</span>${ARROW}</span><span class="ov ov-view"><span>View photograph</span>${EXPAND}</span></span></span><p class="coll-title">${esc(p.title)}</p><p class="coll-meta">${esc(p.tags.slice(0, 2).join(', '))}</p></a>`;
     grid.append(li); return [p.id, li];
   }));
   tagExternal(grid);
@@ -1647,7 +1743,7 @@ function initCollection() {
     const li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button'; b.className = 'chip'; b.textContent = t; b.dataset.tag = t === 'All' ? 'all' : t;
     b.setAttribute('aria-pressed', String(t === 'All'));
-    b.addEventListener('click', () => { tag = b.dataset.tag; shown = 12; chipBtns.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.tag === tag))); apply(true); });
+    b.addEventListener('click', () => { tag = b.dataset.tag; shown = FIRST; chipBtns.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.tag === tag))); apply(true); });
     li.append(b); chipsEl.append(li); return b;
   });
 
@@ -1672,17 +1768,157 @@ function initCollection() {
     more.parentElement.hidden = hits.length <= shown;
     if (nHits === 0) {
       empty.hidden = false;
-      empty.innerHTML = `<p class="t-display t-h3" style="margin-bottom:10px">No photographs match${q ? ` “${esc(q)}”` : ' that tag'}.</p><p class="muted">Try beach, sunset, waves or Italy.</p>`;
+      empty.innerHTML = `<p class="t-display t-h3" style="margin-bottom:10px">No photographs match${q ? ` “${esc(q)}”` : ' that tag'}.</p><p class="muted">Try Paris, York, abbey or Italy.</p>`;
       status.textContent = 'No photographs found';
     } else empty.hidden = true;
     clear.classList.toggle('is-on', !!q);
   }
   let timer = 0;
-  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { q = input.value.trim(); shown = 12; apply(true); }, 160); });
-  form.addEventListener('submit', e => { e.preventDefault(); q = input.value.trim(); shown = 12; apply(true); });
-  clear.addEventListener('click', () => { input.value = ''; q = ''; shown = 12; apply(true); input.focus(); });
+  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { q = input.value.trim(); shown = FIRST; apply(true); }, 160); });
+  form.addEventListener('submit', e => { e.preventDefault(); q = input.value.trim(); shown = FIRST; apply(true); });
+  clear.addEventListener('click', () => { input.value = ''; q = ''; shown = FIRST; apply(true); input.focus(); });
   more.addEventListener('click', () => { shown += STEP; apply(true); });
   apply(false);
+}
+
+/* =====================================================================
+   photograph panel: a search-grid photograph opens into a card, flying in from its place in the grid
+   (desktop widths; on phones the grid photographs stay plain shop links)
+   ===================================================================== */
+function initPhotoView() {
+  const dlg = $('[data-pv]'), grid = $('[data-grid]'); if (!dlg || !grid) return;
+  const card = $('[data-pv-card]', dlg), surface = $('[data-pv-surface]', dlg), frame = $('[data-pv-photo]', dlg), zoom = $('[data-pv-zoom]', dlg);
+  const img = $('[data-pv-img]', dlg), veil = $('[data-pv-veil]', dlg);
+  const text = $('[data-pv-text]', dlg), title = $('[data-pv-title]', dlg), desc = $('[data-pv-desc]', dlg), actions = $('[data-pv-actions]', dlg), shop = $('[data-pv-link]', dlg);
+  const wide = matchMedia('(min-width: 901px)');
+  const SHOP_ALL = STORES.shopify + '/collections/all';   // every photograph links to the whole Shopify collection for now
+  // the flight's curve: a critically damped spring (starts from rest, settles without a bounce), sampled for CSS linear()
+  // and scaled to end at exactly 1, so the photograph lands on its grid place with no last-frame snap
+  const SPRING = CSS.supports('transition-timing-function', 'linear(0, 1)')
+    ? (() => { const v = Array.from({ length: 41 }, (_, i) => { const x = 7.5 * i / 40; return 1 - (1 + x) * Math.exp(-x); });
+        return `linear(${v.map(y => +(y / v[40]).toFixed(4)).join(', ')})`; })()
+    : 'cubic-bezier(.32,.72,0,1)';
+  const SOFT = 'cubic-bezier(.2,.8,.2,1)';
+  let opener = null, media = null, cur = null, closing = false, downOut = false, anims = [], fade = null;
+
+  // the grid links say what they do: open this panel on desktop, open the shop in a new tab on phones
+  const sync = () => $$('.coll-link', grid).forEach(a => {
+    if (wide.matches) { a.setAttribute('aria-haspopup', 'dialog'); a.removeAttribute('aria-describedby'); }
+    else { a.removeAttribute('aria-haspopup'); a.setAttribute('aria-describedby', 'ext-note'); }
+  });
+  sync();
+  wide.addEventListener('change', () => { sync(); if (!wide.matches && dlg.open) finish(); });
+
+  // the full-size file is fetched and decoded while a photograph is hovered or focused, so it is sharp from the first frame
+  const warm = {};
+  function preload(p) {
+    if (!warm[p.id]) {
+      const w = warm[p.id] = { im: new Image(), ready: false };
+      w.im.src = p.src;
+      w.im.decode().then(() => { w.ready = true; }, () => {});
+    }
+    return warm[p.id];
+  }
+  const warmUp = e => { const a = e.target.closest && e.target.closest('.coll-link'); if (a && wide.matches && BY[a.dataset.photo]) preload(BY[a.dataset.photo]); };
+  grid.addEventListener('pointerover', warmUp);
+  grid.addEventListener('focusin', warmUp);
+  function sharpen(p, w, full) {   // when it was not ready in time: cross-fade to it once decoded (with reduced motion, a plain swap)
+    w.im.decode()
+      .then(() => {
+        if (cur !== p) throw 0;
+        if (reduce) { img.src = full; throw 0; }
+        const hi = new Image(); hi.alt = ''; hi.setAttribute('aria-hidden', 'true'); hi.width = p.w; hi.height = p.h; hi.src = full;
+        return hi.decode().then(() => hi);
+      })
+      .then(hi => {   // a layer made only for the cross-fade, laid over the grid's copy and removed once the swap is done
+        if (cur !== p) throw 0;
+        zoom.append(hi);
+        fade = { hi, a: hi.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out', fill: 'both' }) };
+        return fade.a.finished;
+      })
+      .then(() => { img.src = full; return img.decode(); })
+      .then(() => { if (fade) { fade.hi.remove(); fade = null; } })
+      .catch(() => {});
+  }
+
+  const run = (el, frames, opts) => { const a = el.animate(frames, { duration: 600, easing: SOFT, fill: 'both', ...opts }); anims.push(a); return a.finished; };
+  const stop = () => { anims.forEach(a => a.cancel()); anims = []; };
+  const toward = (r, base) => `translate(${r.left - base.left}px, ${r.top - base.top}px) scale(${r.width / base.width}, ${r.height / base.height})`;
+  const seen = r => r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+  const restore = () => { if (media) media.classList.remove('is-lifted'); };
+
+  function open(p, link) {
+    if (dlg.open) return;
+    stop(); closing = false; opener = link; cur = p; media = $('.coll-media', link);
+    const thumb = $('img', media), over = $('.over', media), full = new URL(p.src, document.baseURI).href, w = preload(p);
+    frame.style.setProperty('--ar', `${p.w} / ${p.h}`);
+    img.width = p.w; img.height = p.h;
+    img.alt = p.alt;
+    img.src = w.ready ? full : (thumb && thumb.currentSrc) || full;   // the sharp file when it is ready, else the grid's copy already on screen
+    title.textContent = p.title;
+    desc.textContent = aboutFor(p.id, 'framed poster') || p.note;
+    shop.href = SHOP_ALL;
+    document.documentElement.style.overflow = 'hidden';
+    dlg.classList.remove('is-closing');
+    dlg.showModal();
+    if (img.src !== full) sharpen(p, w, full);
+    if (reduce) return;
+    const from = media.getBoundingClientRect(), to = frame.getBoundingClientRect();
+    const tf = thumb ? getComputedStyle(thumb).transform : 'none', z = tf && tf !== 'none' ? new DOMMatrixReadOnly(tf).a : 1;
+    const shade = over ? +getComputedStyle(over).opacity : 0;
+    media.classList.add('is-lifted');
+    // the photograph flies from its place in the grid, the card gathers round it, and the words arrive as it lands
+    run(frame, [{ transform: toward(from, to) }, { transform: 'none' }], { duration: 700, easing: SPRING });
+    if (z > 1.001) run(zoom, [{ transform: `scale(${z})` }, { transform: 'none' }], { duration: 700, easing: SPRING });   // the grid photo was zoomed on hover
+    if (shade > .05) {   // the hover shading fades instead of vanishing
+      veil.style.setProperty('--veil', `${over.getBoundingClientRect().height * to.height / from.height}px`);
+      run(veil, [{ opacity: shade }, { opacity: 0 }], { duration: 280, easing: 'ease-out' });
+    }
+    run(surface, [{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+    run(surface, [{ transform: 'scale(.985)' }, { transform: 'none' }], { duration: 700, easing: SPRING });
+    run(text, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 120, easing: 'ease-out' });
+    [title, desc, actions].forEach((el, i) => run(el, [{ opacity: 0, transform: 'translate3d(0,10px,0)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: 180 + i * 55 }));
+  }
+
+  function close() {
+    if (!dlg.open || closing) return;
+    closing = true;
+    if (reduce) { finish(); return; }
+    const fT = getComputedStyle(frame).transform, zT = getComputedStyle(zoom).transform;   // where things are now, mid-flight or settled
+    const sO = +getComputedStyle(surface).opacity, tO = +getComputedStyle(text).opacity;
+    stop();
+    dlg.classList.add('is-closing');
+    const base = frame.getBoundingClientRect(), back = media && media.getBoundingClientRect();
+    if (zT !== 'none') run(zoom, [{ transform: zT }, { transform: 'none' }], { duration: 300 });
+    Promise.all([
+      run(text, [{ opacity: tO }, { opacity: 0 }], { duration: 180, easing: 'ease-in' }),
+      run(surface, [{ opacity: sO, transform: 'none' }, { opacity: 0, transform: 'scale(.985)' }], { duration: 320, delay: 40, easing: 'cubic-bezier(.4,0,.2,1)' }),
+      back && seen(back)
+        ? run(frame, [{ transform: fT }, { transform: toward(back, base) }], { duration: 580, easing: SPRING })   // back to its place in the grid
+        : run(frame, [{ opacity: 1, transform: fT }, { opacity: 0, transform: 'scale(.97)' }], { duration: 320, easing: 'ease-in' })
+    ]).then(finish, () => {});
+  }
+
+  function finish() { restore(); if (dlg.open) dlg.close(); }
+
+  dlg.addEventListener('close', () => {
+    restore(); stop(); closing = false; cur = null;
+    if (fade) { fade.a.cancel(); fade.hi.remove(); fade = null; }
+    dlg.classList.remove('is-closing');
+    document.documentElement.style.overflow = '';
+    if (opener) opener.focus({ preventScroll: true });
+  });
+  dlg.addEventListener('cancel', e => { if (!e.cancelable) return; e.preventDefault(); close(); });   // Escape
+  $('[data-pv-close]', dlg).addEventListener('click', close);
+  dlg.addEventListener('pointerdown', e => { downOut = !card.contains(e.target); });
+  dlg.addEventListener('click', e => { if (downOut && !card.contains(e.target)) close(); });   // a press that starts and ends outside the card
+  tagExternal(dlg);
+
+  grid.addEventListener('click', e => {
+    const a = e.target.closest('.coll-link'), p = a && BY[a.dataset.photo];
+    if (!p || !wide.matches || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // a new-tab click still opens the shop
+    e.preventDefault(); open(p, a);
+  });
 }
 
 /* =====================================================================
@@ -1728,6 +1964,7 @@ initCarousel();
 initCollection();
 initReviews();
 tagExternal();
+initPhotoView();   // after tagExternal: on desktop the grid links open the panel, not a new tab
 initDepth();
 initMagnet();
 { const f = $('.foot'); if (f) new IntersectionObserver(e => f.classList.toggle('in-view', e[0].isIntersecting)).observe(f); }
